@@ -56,8 +56,6 @@ const plans = [
   }
 ];
 
-const parsePrice = (price: string) => Number(price.replace(/[^0-9.]/g, ''));
-
 export default function Pricing() {
   return (
     <div className="pt-32 pb-20">
@@ -135,53 +133,6 @@ export default function Pricing() {
               </Link>
             </motion.div>
           ))}
-        </div>
-
-        <div className="glass-dark p-10 rounded-[32px] mb-20">
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10">
-            <div>
-              <p className="text-primary font-semibold text-sm tracking-wide mb-2">Pricing at a glance</p>
-              <h2 className="text-3xl font-display font-bold">Bot plans compared</h2>
-              <p className="text-white/50 text-sm mt-2 max-w-xl">
-                Visual snapshot of monthly pricing so you can spot the best fit instantly. Values are shown in INR.
-              </p>
-            </div>
-            <div className="flex items-center gap-3 text-xs text-white/50">
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-white/40" />
-                Price height is scaled to the premium tier
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {(() => {
-              const maxPrice = Math.max(...plans.map((p) => parsePrice(p.price)));
-              return plans.map((plan) => {
-                const value = parsePrice(plan.price);
-                const height = Math.max(8, Math.round((value / maxPrice) * 100));
-                return (
-                  <div key={plan.name} className="flex flex-col items-center gap-4">
-                    <div className="w-full h-64 rounded-2xl bg-white/5 p-4 flex items-end">
-                      <div
-                        className={`w-full rounded-xl bg-gradient-to-t ${plan.color} shadow-lg shadow-primary/10 transition-all duration-300 hover:translate-y-[-4px]`}
-                        style={{ height: `${height}%` }}
-                        aria-label={`${plan.name} bar representing ${plan.price}`}
-                      >
-                        <div className="flex flex-col justify-end h-full p-3">
-                          <span className="text-sm font-semibold text-white drop-shadow-md">{plan.price}</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="text-center">
-                      <p className="text-sm text-white/60">{plan.name}</p>
-                      <p className="text-xs text-white/40">{plan.desc}</p>
-                    </div>
-                  </div>
-                );
-              });
-            })()}
-          </div>
         </div>
 
         <div className="glass-dark p-12 rounded-[40px] text-center max-w-4xl mx-auto">
