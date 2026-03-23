@@ -2,23 +2,40 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Mail, Phone, MessageSquare, Send, MapPin, Clock, X, Calendar as CalendarIcon, ChevronLeft, ChevronRight, Users } from 'lucide-react';
 
+type SelectedDate = { day: number; month: number; year: number } | null;
+
 export default function Contact() {
   const [formState, setFormState] = useState('idle');
   const [showCalendar, setShowCalendar] = useState(false);
-  const [selectedDate, setSelectedDate] = useState<number | null>(null);
+  const [selectedDate, setSelectedDate] = useState<SelectedDate>(null);
+  const [calendarMonth, setCalendarMonth] = useState(new Date().getMonth());
+  const [calendarYear, setCalendarYear] = useState(new Date().getFullYear());
   const [bookingData, setBookingData] = useState({ name: '', email: '' });
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     subject: 'Social Media Management',
     message: '',
-    date: null as number | null
+    date: null as SelectedDate
   });
 
   const today = new Date();
-  const currentDay = today.getDate();
-  const currentMonth = today.getMonth(); // 2 for March
-  const currentYear = today.getFullYear();
+  today.setHours(0, 0, 0, 0);
+
+  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+  const firstWeekday = new Date(calendarYear, calendarMonth, 1).getDay();
+
+  const formatDate = (date: SelectedDate) => {
+    if (!date) return '';
+    return `${monthNames[date.month]} ${date.day}, ${date.year}`;
+  };
+
+  const isPastDate = (day: number) => {
+    const candidate = new Date(calendarYear, calendarMonth, day);
+    candidate.setHours(0, 0, 0, 0);
+    return candidate < today;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,7 +82,7 @@ export default function Contact() {
         body: JSON.stringify({
           name: bookingData.name,
           email: bookingData.email,
-          message: `Consultation booked for March ${selectedDate}, 2026`,
+          message: `Consultation booked for ${formatDate(selectedDate)}`,
           type: 'Consultation Booking'
         })
       });
@@ -223,7 +240,7 @@ export default function Contact() {
                       onClick={() => setShowCalendar(true)}
                       className={`w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-left transition-colors flex items-center justify-between ${formData.date ? 'text-white' : 'text-white/20'}`}
                     >
-                      {formData.date ? `March ${formData.date}, 2026` : 'Select a date'}
+                      {formData.date ? formatDate(formData.date) : 'Select a date'}
                       <CalendarIcon size={18} className="text-primary" />
                     </button>
                   </div>
@@ -284,10 +301,30 @@ export default function Contact() {
               <div className="p-5 sm:p-8 overflow-y-auto custom-scrollbar space-y-6 sm:space-y-8">
                 <div className="bg-white/5 p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-white/10">
                   <div className="flex justify-between items-center mb-6 sm:mb-8">
-                    <h4 className="text-base sm:text-lg font-display font-bold tracking-tight">March 2026</h4>
+                    <h4 className="text-base sm:text-lg font-display font-bold tracking-tight">{monthNames[calendarMonth]} {calendarYear}</h4>
                     <div className="flex gap-2 sm:gap-3">
-                      <button className="w-8 h-8 sm:w-10 sm:h-10 glass rounded-lg sm:rounded-xl text-white/20 cursor-not-allowed flex items-center justify-center"><ChevronLeft size={18} /></button>
-                      <button className="w-8 h-8 sm:w-10 sm:h-10 glass rounded-lg sm:rounded-xl text-white/20 cursor-not-allowed flex items-center justify-center"><ChevronRight size={18} /></button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (calendarMonth === today.getMonth() && calendarYear === today.getFullYear()) return;
+                          setCalendarMonth(prev => (prev === 0 ? 11 : prev - 1));
+                          setCalendarYear(prev => (calendarMonth === 0 ? prev - 1 : prev));
+                        }}
+                        className="w-8 h-8 sm:w-10 sm:h-10 glass rounded-lg sm:rounded-xl text-white/70 hover:text-white hover:bg-white/10 transition"
+                        disabled={calendarMonth === today.getMonth() && calendarYear === today.getFullYear()}
+                      >
+                        <ChevronLeft size={18} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCalendarMonth(prev => (prev === 11 ? 0 : prev + 1));
+                          setCalendarYear(prev => (calendarMonth === 11 ? prev + 1 : prev));
+                        }}
+                        className="w-8 h-8 sm:w-10 sm:h-10 glass rounded-lg sm:rounded-xl text-white/70 hover:text-white hover:bg-white/10 transition"
+                      >
+                        <ChevronRight size={18} />
+                      </button>
                     </div>
                   </div>
                   
@@ -298,17 +335,21 @@ export default function Contact() {
                   </div>
                   
                   <div className="grid grid-cols-7 gap-1 sm:gap-3">
-                    {Array.from({ length: 31 }, (_, i) => i + 1).map(day => {
-                      const isPast = day < currentDay;
-                      const isSelected = selectedDate === day || formData.date === day;
+                    {Array.from({ length: firstWeekday }).map((_, idx) => (
+                      <span key={`empty-${idx}`} />
+                    ))}
+                    {Array.from({ length: daysInMonth }, (_, i) => i + 1).map(day => {
+                      const isPast = isPastDate(day);
+                      const isSelected = !!selectedDate && selectedDate.day === day && selectedDate.month === calendarMonth && selectedDate.year === calendarYear;
                       return (
                         <button
                           key={day}
                           type="button"
                           disabled={isPast}
                           onClick={() => {
-                            setSelectedDate(day);
-                            setFormData(prev => ({ ...prev, date: day }));
+                            const newDate = { day, month: calendarMonth, year: calendarYear };
+                            setSelectedDate(newDate);
+                            setFormData(prev => ({ ...prev, date: newDate }));
                           }}
                           className={`aspect-square rounded-lg sm:rounded-2xl flex items-center justify-center text-xs sm:text-sm font-bold transition-all duration-300 ${
                             isPast ? 'text-white/5 cursor-not-allowed' : 
