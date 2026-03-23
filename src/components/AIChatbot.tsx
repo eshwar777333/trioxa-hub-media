@@ -6,6 +6,13 @@ import ReactMarkdown from 'react-markdown';
 
 type ChatStep = 'chat' | 'booking';
 
+const pricingAnswer = `### Pricing (₹/mo)
+- **Starter — ₹7,999**: 12 posts, basic engagement, hashtag strategy, monthly analytics, 1 platform (IG/FB)
+- **Growth — ₹12,999**: 20 posts, 4 reels, daily engagement (1hr), competitor analysis, 2 platforms (IG+FB), weekly strategy calls
+- **Premium — ₹29,999**: Daily posts, 8 premium reels, full community mgmt, influencer outreach, website mgmt, video editing, custom shoots
+
+**Next step:** Book a free consultation and we'll tailor the right plan.`;
+
 export default function AIChatbot() {
   const [isOpen, setIsOpen] = useState(false);
   const [message, setMessage] = useState('');
@@ -76,6 +83,21 @@ export default function AIChatbot() {
         setStep('booking');
         setIsLoading(false);
       }, 1000);
+      return;
+    }
+
+    // Quick deterministic pricing reply to avoid mismatched numbers from the model
+    const pricingKeywords = ['price', 'pricing', 'cost', 'plan', 'plans', 'package', 'packages', 'rates'];
+    const wantsPricing = pricingKeywords.some(kw => userMessage.toLowerCase().includes(kw));
+
+    if (wantsPricing) {
+      setTimeout(() => {
+        setChatHistory(prev => [...prev, { 
+          role: 'model', 
+          parts: [{ text: pricingAnswer }] 
+        }]);
+        setIsLoading(false);
+      }, 500);
       return;
     }
 
