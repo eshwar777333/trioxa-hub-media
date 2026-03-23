@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Mail, Phone, MessageSquare, Send, MapPin, Clock, X, Calendar as CalendarIcon, ChevronLeft, ChevronRight, Users } from 'lucide-react';
+import { apiFetch } from '../services/api';
 
 type SelectedDate = { day: number; month: number; year: number } | null;
 
@@ -48,7 +49,7 @@ export default function Contact() {
     setFormState('loading');
     
     try {
-      const response = await fetch('/api/enquiry', {
+      const response = await apiFetch('/api/enquiry', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -76,7 +77,7 @@ export default function Contact() {
     setFormState('loading');
     
     try {
-      const response = await fetch('/api/enquiry', {
+      const response = await apiFetch('/api/enquiry', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

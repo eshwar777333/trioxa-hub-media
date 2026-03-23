@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { MessageSquare, X, Send, Loader2, User, Mail, Calendar, Sparkles, Copy, Check, Zap, TrendingUp } from 'lucide-react';
+import { apiFetch } from '../services/api';
 import { motion, AnimatePresence } from 'motion/react';
 import ReactMarkdown from 'react-markdown';
 
@@ -48,7 +49,7 @@ export default function AIChatbot() {
 
     // Save to backend (anonymous)
     try {
-      await fetch('/api/enquiry', {
+      await apiFetch('/api/enquiry', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -81,7 +82,7 @@ export default function AIChatbot() {
     // Call server-side chat endpoint which will call Gemini using the server-side API key
     let responseText: string | null = null;
     try {
-      const resp = await fetch('/api/chat', {
+      const resp = await apiFetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: userMessage, history: chatHistory })

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { Download, RefreshCw, Trash2, Eye, EyeOff } from 'lucide-react';
+import { apiFetch } from '../services/api';
 
 interface Booking {
   date: string;
@@ -21,7 +22,7 @@ export default function AdminBookings() {
   const fetchBookings = async () => {
     setLoading(true);
     try {
-      const response = await fetch('/api/bookings');
+      const response = await apiFetch('/api/bookings');
       const data = await response.json();
       setBookings(data || []);
     } catch (err) {
@@ -81,7 +82,7 @@ export default function AdminBookings() {
 
   const clearAllBookings = () => {
     if (window.confirm('Are you sure? This will delete all bookings permanently!')) {
-      fetch('/api/bookings', { method: 'DELETE' })
+      apiFetch('/api/bookings', { method: 'DELETE' })
         .then(() => {
           setBookings([]);
           alert('All bookings cleared');
